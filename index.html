@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SnapNotes — Snap a score. Watch the notes fall.</title>
+<meta name="description" content="Point your camera at any sheet music and play it as falling notes, Synthesia-style. Practice mode that waits for you, 232 built-in classics, MIDI keyboard support. iPhone app.">
+<meta property="og:title" content="SnapNotes — Sheet Music Player">
+<meta property="og:description" content="Snap a photo of sheet music — play it as falling notes. Practice mode that waits for you. 232 classics built in.">
+<meta property="og:image" content="https://vishcodes9801.github.io/snapnotes/assets/icon.png">
+<meta property="og:type" content="website">
+<link rel="icon" type="image/png" href="assets/icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;700;800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #09090B; --surface: #131315; --elevated: #1C1B1D;
+    --text: #EAEAF0; --dim: rgba(234,234,240,.62); --faint: rgba(234,234,240,.42);
+    --purple: #A78BFA; --teal: #4CD7F6; --blue: #568DFF; --amber: #FFB300;
+    --line: rgba(255,255,255,.09);
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    background: var(--bg); color: var(--text);
+    font-family: 'Inter', -apple-system, sans-serif;
+    line-height: 1.55; overflow-x: hidden;
+  }
+  h1, h2, h3 { font-family: 'Plus Jakarta Sans', -apple-system, sans-serif; letter-spacing: -0.02em; }
+  .mono { font-family: 'JetBrains Mono', monospace; letter-spacing: .18em; font-size: 11px; font-weight: 700; text-transform: uppercase; }
+  .wrap { max-width: 1080px; margin: 0 auto; padding: 0 24px; }
+
+  /* ── Hero ── */
+  .hero { position: relative; min-height: 92vh; display: flex; flex-direction: column; overflow: hidden; }
+  .rain { position: absolute; inset: 0; pointer-events: none; }
+  .pill {
+    position: absolute; top: -140px; border-radius: 999px; opacity: .85;
+    animation: fall linear infinite;
+    filter: drop-shadow(0 0 14px currentColor);
+  }
+  @keyframes fall { to { transform: translateY(120vh); } }
+  @media (prefers-reduced-motion: reduce) { .pill { animation: none; opacity: .25; top: 20%; } }
+  .hero-fade {
+    position: absolute; inset: 0; pointer-events: none;
+    background: linear-gradient(to bottom, transparent 45%, var(--bg) 96%);
+  }
+  nav { position: relative; z-index: 3; display: flex; align-items: center; gap: 12px; padding: 22px 0; }
+  nav img { width: 34px; height: 34px; border-radius: 8px; }
+  nav .word { font-family: 'Plus Jakarta Sans'; font-weight: 700; letter-spacing: .28em; font-size: 14px; }
+  nav .links { margin-left: auto; display: flex; gap: 22px; }
+  nav a { color: var(--dim); text-decoration: none; font-size: 14px; }
+  nav a:hover { color: var(--text); }
+  .hero-body { position: relative; z-index: 2; flex: 1; display: flex; flex-direction: column; justify-content: center; padding: 40px 0 80px; }
+  .hero h1 { font-size: clamp(40px, 7vw, 76px); font-weight: 800; line-height: 1.04; }
+  .hero h1 .fall-line { color: var(--dim); font-style: italic; font-weight: 500; }
+  .hero p.sub { margin-top: 22px; font-size: clamp(16px, 2.2vw, 20px); color: var(--dim); max-width: 560px; }
+  .cta-row { margin-top: 36px; display: flex; align-items: center; gap: 18px; flex-wrap: wrap; }
+  .store-badge {
+    display: inline-flex; align-items: center; gap: 12px;
+    background: #fff; color: #000; text-decoration: none;
+    padding: 13px 26px; border-radius: 14px; font-weight: 600; font-size: 16px;
+    font-family: 'Plus Jakarta Sans';
+    box-shadow: 0 2px 10px rgba(0,0,0,.5), 0 14px 44px rgba(86,141,255,.25);
+    transition: transform .18s ease;
+  }
+  .store-badge:hover { transform: translateY(-2px); }
+  .store-badge svg { width: 22px; height: 22px; }
+  .cta-note { color: var(--faint); font-size: 13px; }
+
+  /* ── Sections ── */
+  section { padding: 88px 0; position: relative; }
+  .eyebrow { color: var(--amber); margin-bottom: 14px; }
+  .eyebrow.teal { color: var(--teal); } .eyebrow.purple { color: var(--purple); } .eyebrow.blue { color: var(--blue); }
+  h2 { font-size: clamp(28px, 4.4vw, 44px); font-weight: 800; line-height: 1.12; max-width: 620px; }
+  p.lead { margin-top: 16px; color: var(--dim); font-size: 17px; max-width: 560px; }
+
+  .shot-wide { display: block; width: 100%; max-width: 980px; margin: 52px auto 0; border-radius: 20px; border: 1px solid var(--line); box-shadow: 0 30px 90px rgba(0,0,0,.55), 0 0 80px rgba(86,141,255,.12); }
+  .split { display: grid; grid-template-columns: 1.1fr .9fr; gap: 64px; align-items: center; }
+  .split.rev { grid-template-columns: .9fr 1.1fr; }
+  .shot-tall { width: 100%; max-width: 340px; border-radius: 28px; border: 1px solid var(--line); box-shadow: 0 30px 80px rgba(0,0,0,.6); display: block; margin: 0 auto; }
+  @media (max-width: 820px) { .split, .split.rev { grid-template-columns: 1fr; gap: 40px; } }
+
+  .feature-list { margin-top: 26px; display: grid; gap: 16px; }
+  .feature-list li { list-style: none; display: flex; gap: 14px; color: var(--dim); font-size: 15.5px; }
+  .feature-list .dot { flex: 0 0 auto; width: 8px; height: 8px; border-radius: 99px; margin-top: 8px; background: var(--teal); box-shadow: 0 0 10px var(--teal); }
+  .feature-list li:nth-child(2n) .dot { background: var(--purple); box-shadow: 0 0 10px var(--purple); }
+  .feature-list b { color: var(--text); font-weight: 600; }
+
+  .stats { display: flex; gap: 56px; margin-top: 44px; flex-wrap: wrap; }
+  .stat .n { font-family: 'Plus Jakarta Sans'; font-size: 42px; font-weight: 800; }
+  .stat .n em { font-style: normal; color: var(--purple); }
+  .stat .l { color: var(--faint); font-size: 13px; margin-top: 2px; }
+
+  /* pricing */
+  .plans { margin-top: 48px; display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 20px; max-width: 880px; }
+  .plan {
+    background: linear-gradient(to bottom, rgba(255,255,255,.05), rgba(255,255,255,.02));
+    border: 1px solid var(--line); border-radius: 22px; padding: 30px;
+    box-shadow: 0 10px 32px rgba(0,0,0,.35);
+  }
+  .plan.pro { border-color: rgba(255,179,0,.45); box-shadow: 0 10px 40px rgba(0,0,0,.45), 0 0 60px rgba(255,179,0,.08); }
+  .plan h3 { font-size: 19px; }
+  .plan .price { font-family: 'Plus Jakarta Sans'; font-size: 36px; font-weight: 800; margin: 12px 0 2px; }
+  .plan .per { color: var(--faint); font-size: 13px; margin-bottom: 18px; }
+  .plan ul { list-style: none; display: grid; gap: 10px; color: var(--dim); font-size: 14.5px; }
+  .plan ul li::before { content: '✓  '; color: var(--teal); font-weight: 700; }
+  .plan.pro ul li::before { color: var(--amber); }
+  .badge { display: inline-block; font-family: 'JetBrains Mono'; font-size: 10px; letter-spacing: .15em; color: var(--amber); border: 1px solid rgba(255,179,0,.4); background: rgba(255,179,0,.12); padding: 3px 8px; border-radius: 6px; margin-left: 10px; vertical-align: middle; }
+
+  /* faq + footer */
+  .faq { max-width: 720px; margin-top: 40px; display: grid; gap: 10px; }
+  details { background: rgba(255,255,255,.03); border: 1px solid var(--line); border-radius: 14px; padding: 18px 20px; }
+  summary { cursor: pointer; font-weight: 600; font-size: 15.5px; }
+  details p { margin-top: 10px; color: var(--dim); font-size: 14.5px; }
+  footer { border-top: 1px solid var(--line); padding: 44px 0 64px; color: var(--faint); font-size: 13.5px; }
+  footer .row { display: flex; gap: 26px; flex-wrap: wrap; align-items: center; }
+  footer a { color: var(--dim); text-decoration: none; }
+  footer a:hover { color: var(--text); }
+  footer .spacer { flex: 1; }
+
+  .keys { position: absolute; bottom: 0; left: 0; right: 0; height: 74px; display: flex; z-index: 1; opacity: .9; }
+  .keys .wk { flex: 1; background: linear-gradient(to bottom, #d9d9df, #f4f4f6); border-right: 1px solid #0b0b0e; position: relative; border-radius: 0 0 4px 4px; }
+  .keys .wk.bk::after { content: ''; position: absolute; top: 0; right: -31%; width: 62%; height: 58%; background: #101014; border-radius: 0 0 3px 3px; z-index: 2; box-shadow: 0 3px 6px rgba(0,0,0,.6); }
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="rain" id="rain"></div>
+  <div class="hero-fade"></div>
+  <div class="wrap" style="position:relative; z-index:2; display:flex; flex-direction:column; min-height:92vh;">
+    <nav>
+      <img src="assets/icon.png" alt="SnapNotes icon">
+      <span class="word">SNAP NOTES</span>
+      <div class="links">
+        <a href="#practice">Practice</a>
+        <a href="#songs">Songs</a>
+        <a href="#pricing">Pricing</a>
+        <a href="https://vishcodes9801.github.io/snapnotes-legal/support.html">Support</a>
+      </div>
+    </nav>
+    <div class="hero-body">
+      <h1>Snap a score.<br><span class="fall-line">Watch the notes fall.</span></h1>
+      <p class="sub">Point your iPhone at any sheet music — a photo, a PDF, that binder on your piano — and play it as falling notes on screen or on your own MIDI keyboard.</p>
+      <div class="cta-row">
+        <!-- TODO: replace href with the real App Store URL once live -->
+        <a class="store-badge" href="#" id="store-link">
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M17.05 20.28c-.98.95-2.05.8-3.08.35-1.09-.46-2.09-.48-3.24 0-1.44.62-2.2.44-3.06-.35C2.79 15.25 3.51 7.59 9.05 7.31c1.35.07 2.29.74 3.08.8.98-.2 1.92-.9 3.14-.82 1.47.12 2.58.72 3.31 1.79-3.04 1.82-2.31 5.68.63 6.87-.62 1.62-1.42 3.22-2.16 4.33zM12.03 7.25c-.15-2.23 1.66-4.07 3.74-4.25.29 2.58-2.34 4.5-3.74 4.25z"/></svg>
+          Coming soon to the App&nbsp;Store
+        </a>
+        <span class="cta-note">Free · 232 songs built in · Pro from $2.99/mo</span>
+      </div>
+    </div>
+  </div>
+  <div class="keys" aria-hidden="true" id="keys"></div>
+</header>
+
+<section id="scan">
+  <div class="wrap">
+    <div class="mono eyebrow blue">Scan anything</div>
+    <h2>Your sheet music, playable tonight.</h2>
+    <p class="lead">SnapNotes reads real notation — photographed under a lamp or imported as a PDF — and turns it into notes that fall onto the keys, Synthesia-style. Multi-page pieces included.</p>
+    <img class="shot-wide" src="assets/03-visualizer.png" alt="Für Elise as falling notes above the on-screen piano" loading="lazy">
+  </div>
+</section>
+
+<section id="practice">
+  <div class="wrap split">
+    <div>
+      <div class="mono eyebrow teal">Practice mode</div>
+      <h2>It waits for you.</h2>
+      <p class="lead">Every note holds until you press the right keys — on screen, or on a real piano over USB or Bluetooth MIDI.</p>
+      <ul class="feature-list">
+        <li><span class="dot"></span><span><b>A built-in coach</b> spots the bar that keeps tripping you up and offers to loop it slowly — one tap.</span></li>
+        <li><span class="dot"></span><span><b>Timing feedback per hand:</b> know whether you rush or drag, and by how much.</span></li>
+        <li><span class="dot"></span><span><b>Clean runs unlock faster tempos</b> — master songs step by step, not all at once.</span></li>
+        <li><span class="dot"></span><span><b>Metronome, count-in, loops,</b> mute either hand, note names on every key.</span></li>
+      </ul>
+    </div>
+    <img class="shot-tall" src="assets/01-home.png" alt="SnapNotes home with a 12-day practice streak" loading="lazy">
+  </div>
+</section>
+
+<section id="songs">
+  <div class="wrap split rev">
+    <img class="shot-tall" src="assets/02-packs.png" alt="The song catalog — 232 songs, 116 free" loading="lazy">
+    <div>
+      <div class="mono eyebrow purple">The catalog</div>
+      <h2>232 classics, encoded from real scores.</h2>
+      <p class="lead">Clair de Lune, Ave Maria, Für Elise, Der Erlkönig, Gymnopédies, The Entertainer, Burgmüller's studies — every piece re-encoded from real public-domain editions, never approximated by ear.</p>
+      <div class="stats">
+        <div class="stat"><div class="n"><em>232</em></div><div class="l">songs &amp; drills</div></div>
+        <div class="stat"><div class="n"><em>116</em></div><div class="l">free forever</div></div>
+        <div class="stat"><div class="n"><em>13</em></div><div class="l">curated packs</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="pricing">
+  <div class="wrap">
+    <div class="mono eyebrow">Pricing</div>
+    <h2>Free to play. Pro to scan everything.</h2>
+    <div class="plans">
+      <div class="plan">
+        <h3>Free</h3>
+        <div class="price">$0</div>
+        <div class="per">forever</div>
+        <ul>
+          <li>Play, practice &amp; record</li>
+          <li>116 built-in songs &amp; drills</li>
+          <li>3 sheet-music scans to try</li>
+          <li>Unlimited MIDI &amp; MusicXML imports</li>
+          <li>MIDI keyboard support</li>
+        </ul>
+      </div>
+      <div class="plan pro">
+        <h3>SnapNotes Pro <span class="badge">7-DAY FREE TRIAL</span></h3>
+        <div class="price">$2.99<span style="font-size:16px; color:var(--faint);">/mo</span></div>
+        <div class="per">or $29.99/year with a 7-day free trial</div>
+        <ul>
+          <li>Unlimited scanning — photos &amp; PDFs</li>
+          <li>All 232 songs, incl. seven premium packs</li>
+          <li>A fresh song drop every month</li>
+          <li>Weekly progress report &amp; coaching</li>
+          <li>Export MusicXML &amp; MIDI</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <div class="mono eyebrow teal">Questions</div>
+    <h2>The honest answers.</h2>
+    <div class="faq">
+      <details>
+        <summary>Does it really read any sheet music?</summary>
+        <p>It reads printed, standard notation — the cleaner the page, the better the result. Handwritten manuscripts and very dense orchestral scores are beyond it. There's a bundled sample page so you can see the quality before pointing it at your own music.</p>
+      </details>
+      <details>
+        <summary>Do I need an account?</summary>
+        <p>No. There are no logins and no tracking. Your music and practice history live on your device, with an optional backup to your own iCloud.</p>
+      </details>
+      <details>
+        <summary>Does it work with a real piano?</summary>
+        <p>Yes — connect any MIDI keyboard over USB or Bluetooth and practice mode listens to your actual keys.</p>
+      </details>
+      <details>
+        <summary>Where do the built-in songs come from?</summary>
+        <p>Every bundled piece is a public-domain work re-encoded from openly licensed editions — the Mutopia Project, the music21 corpus, and the OpenScore Lieder Corpus. No ear-transcriptions, no approximations.</p>
+      </details>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap row">
+    <span>© 2026 Vishnu Purushothaman</span>
+    <span class="spacer"></span>
+    <a href="https://vishcodes9801.github.io/snapnotes-legal/support.html">Support</a>
+    <a href="https://vishcodes9801.github.io/snapnotes-legal/">Privacy Policy</a>
+  </div>
+</footer>
+
+<script>
+  // Falling note-pills in the hero, brand purple/teal.
+  (function () {
+    var rain = document.getElementById('rain');
+    var colors = ['#A78BFA', '#4CD7F6', '#8B7CF6', '#6EE0F8'];
+    for (var i = 0; i < 26; i++) {
+      var p = document.createElement('div');
+      p.className = 'pill';
+      var h = 40 + Math.random() * 90;
+      p.style.left = (2 + Math.random() * 96) + '%';
+      p.style.width = (8 + Math.random() * 6) + 'px';
+      p.style.height = h + 'px';
+      p.style.color = colors[i % colors.length];
+      p.style.background = 'linear-gradient(to bottom, currentColor, rgba(255,255,255,.65))';
+      p.style.animationDuration = (7 + Math.random() * 9) + 's';
+      p.style.animationDelay = (-Math.random() * 14) + 's';
+      p.style.opacity = 0.35 + Math.random() * 0.5;
+      rain.appendChild(p);
+    }
+    // Keyboard strip: white keys with black keys after the right ones.
+    var keys = document.getElementById('keys');
+    var pattern = [1,1,0,1,1,1,0]; // black key follows? C D (E) F G A (B)
+    for (var k = 0; k < 28; k++) {
+      var w = document.createElement('div');
+      w.className = 'wk' + (pattern[k % 7] && k < 27 ? ' bk' : '');
+      keys.appendChild(w);
+    }
+  })();
+</script>
+</body>
+</html>
